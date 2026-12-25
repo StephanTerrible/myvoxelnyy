@@ -27,6 +27,7 @@ using namespace glm;
 #include "files/files.h"
 #include "lightning/LightSolver.h"
 #include "lightning/Lightmap.h"
+#include "lightning/Lighting.h"
 using namespace std;
 
 
@@ -89,6 +90,8 @@ int main() {
     VoxelRenderer renderer(1024*1024*8);
     LineBatch* lineBatch = new LineBatch(4096);
 
+    Lighting::initialize(chunks);
+
 
     glClearColor(0.6f, 0.62f, 0.65f,1);
 
@@ -112,65 +115,8 @@ int main() {
 
     int choosenBlock = 1;
 
-    LightSolver* solverR = new LightSolver(chunks,0);
-    LightSolver* solverG = new LightSolver(chunks, 1);
-    LightSolver* solverB = new LightSolver(chunks, 2);
-    LightSolver* solverS = new LightSolver(chunks, 3);
 
-
-    for (int y = 0; y < chunks->h*CHUNK_H;y++) {
-        for (int z = 0; z < chunks->d*CHUNK_D;z++) {
-            for (int x = 0; x < chunks->w*CHUNK_W;x++) {
-                voxel* vox = chunks->get(x,y,z);
-                if (vox->id == 4) {
-                    solverR->add(x,y,z,15);
-                    solverG->add(x,y,z,15);
-                    solverB->add(x,y,z,15);
-                }
-            }
-        }
-    }
-    for (int z = 0;z < chunks->d*CHUNK_D;z++) {
-        for (int x = 0;x < chunks->w*CHUNK_W;x++) {
-            for (int y = chunks->h*CHUNK_H-1; y >= 0;y--) {
-                voxel* vox = chunks->get(x,y,z);
-                if (vox-> id !=0) {
-                    break;
-                }
-                chunks->getChunkByVoxel(x,y,z)->lightmap->setS(x % CHUNK_W,y % CHUNK_H,z % CHUNK_D,0xF);
-            }
-        }
-    }
-
-    for (int z = 0;z < chunks->d*CHUNK_D;z++) {
-        for (int x = 0;x < chunks->w*CHUNK_W;x++) {
-            for (int y = chunks->h*CHUNK_H-1; y >= 0; y--) {
-                voxel* vox = chunks->get(x,y,z);
-                if (vox->id != 0) {
-                    break;
-                }
-                if (
-                chunks->getLight(x-1,y,z,3) == 0 ||
-                chunks->getLight(x+1,y,z,3) == 0 ||
-                chunks->getLight(x,y-1,z,3) == 0 ||
-                chunks->getLight(x,y+1,z,3) == 0 ||
-                chunks->getLight(x,y,z-1,3) == 0 ||
-                chunks->getLight(x,y,z+1,3) == 0
-                ) {
-                    solverS->add(x,y,z);
-                }
-                chunks->getChunkByVoxel(x,y,z)->lightmap->setS(x % CHUNK_W,y % CHUNK_H,z % CHUNK_D,0xF);
-            }
-        }
-    }
-
-    solverR->solve();
-    solverG->solve();
-    solverB->solve();
-    solverS->solve();
-
-
-
+    Lighting::onWorldLoaded();
 
 
     while (!Window::isShouldClose()) {
@@ -241,7 +187,7 @@ int main() {
             vec3 norm;
             vec3 iend;
             voxel* vox = chunks->rayCast(camera->position,camera->front,10.0f,end,norm,iend);
-            if (vox != nullptr){
+            if (vox != nullptr) {
                 lineBatch->box(iend.x+0.5f,iend.y+0.5f,iend.z+0.5f,1.01f,1.01f,1.01f,0,0,0,1);
 
                 if (Events::jclicked(GLFW_MOUSE_BUTTON_1) && vox->id != 3) {
@@ -249,64 +195,17 @@ int main() {
                     int y = (int) iend.y;
                     int z = (int) iend.z;
                     chunks->set(x,y,z,0);
-                    solverR->remove(x,y,z);
-                    solverG->remove(x,y,z);
-                    solverB->remove(x,y,z);
 
-                    solverR->solve();
-                    solverG->solve();
-                    solverB->solve();
-
-
-                    if (chunks->getLight(x,y+1,z,3) == 0xF) {
-                        for (int i = y;i >= 0;i--) {
-                            if (chunks->get(x,i,z)->id != 0)
-                                break;
-                            solverS->add(x,i,z,0xF);
-                        }
-                    }
-
-                    solverR->add(x,y+1,z); solverG->add(x,y+1,z); solverB->add(x,y+1,z); solverS->add(x,y+1,z);
-                    solverR->add(x,y-1,z); solverG->add(x,y-1,z); solverB->add(x,y-1,z); solverS->add(x,y-1,z);
-                    solverR->add(x+1,y,z); solverG->add(x+1,y,z); solverB->add(x+1,y,z); solverS->add(x+1,y,z);
-                    solverR->add(x-1,y,z); solverG->add(x-1,y,z); solverB->add(x-1,y,z); solverS->add(x-1,y,z);
-                    solverR->add(x,y,z+1); solverG->add(x,y,z+1); solverB->add(x,y,z+1); solverS->add(x,y,z+1);
-                    solverR->add(x,y,z-1); solverG->add(x,y,z-1); solverB->add(x,y,z-1); solverS->add(x,y,z-1);
-
-                    solverR->solve();
-                    solverG->solve();
-                    solverB->solve();
-                    solverS->solve();
-
+                    Lighting::onBlockset(x,y,z,0);
                 }
+
 
                 if (Events::jclicked(GLFW_MOUSE_BUTTON_2)) {
                     int x = (int)(iend.x)+(int)(norm.x);
                     int y = (int)(iend.y)+(int)(norm.y);
                     int z = (int)(iend.z)+(int)(norm.z);
                     chunks->set(x,y,z,choosenBlock);
-                    solverR->remove(x,y,z);
-                    solverG->remove(x,y,z);
-                    solverB->remove(x,y,z);
-                    solverS->remove(x,y,z);
-                    for (int i = y-1;i >= 0;i--) {
-                        solverS->remove(x,i,z);
-                        if (i == 0 || chunks->get(x,i-1,z)->id != 0) {
-                            break;
-                        }
-                    }
-                    solverR->solve();
-                    solverG->solve();
-                    solverB->solve();
-                    solverS->solve();
-                    if (choosenBlock == 4) {
-                        solverR->add(x,y,z,10);
-                        solverG->add(x,y,z,10);
-                        solverB->add(x,y,z,0);
-                        solverR->solve();
-                        solverG->solve();
-                        solverB->solve();
-                    }
+                    Lighting::onBlockset(x,y,z,choosenBlock);
                 }
             }
         }
@@ -373,11 +272,8 @@ int main() {
         Events::glfwpullEvents();
     }
 
+    Lighting::finalize();
 
-    delete solverS;
-    delete solverB;
-    delete solverG;
-    delete solverR;
 
     delete shader;
     delete texture;
