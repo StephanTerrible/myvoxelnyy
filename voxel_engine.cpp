@@ -28,6 +28,8 @@ using namespace glm;
 #include "lightning/LightSolver.h"
 #include "lightning/Lightmap.h"
 #include "lightning/Lighting.h"
+#include "voxels/Block.h"
+
 using namespace std;
 
 
@@ -83,6 +85,50 @@ int main() {
         return 1;
     }
 
+    {
+
+        // воздух
+        Block* block = new Block(0,0);
+        Block::blocks[block->id] = block;
+
+        // зелёный Дёрн
+       block = new Block(1,1);
+        Block::blocks[block->id] = block;
+
+
+        //Камень
+        block = new Block(2 ,2);
+        Block::blocks[block->id] = block;
+
+        //лампа
+
+        block = new Block(4,4);
+        block->emission[0] = 10;
+        block->emission[1] = 10;
+        block->emission[2] = 10;
+        Block::blocks[block->id] = block;
+
+
+        //бедрок
+        block = new Block(3,3);
+        Block::blocks[block->id] = block;
+
+
+        //доски
+        block = new Block(6,6);
+        Block::blocks[block->id] = block;
+
+        //дёрн земля
+        block = new Block(5,5);
+        block->textureFaces[2] = 5;
+        block->textureFaces[3] = 1;
+        Block::blocks[block->id] = block;
+
+        block = new Block(7,7);
+
+
+    }
+
     Chunks* chunks = new Chunks(16,2,16);
     Mesh** meshes = new Mesh*[chunks->volume];
     for (size_t i = 0;i < chunks->volume;i++)
@@ -102,7 +148,7 @@ int main() {
 
 
     Mesh* crosshair = new Mesh(vertices,4,attrs);
-    Camera* camera = new Camera(vec3(0,0,20),radians(70.0f));
+    Camera* camera = new Camera(vec3(96,16,96),radians(90.0f));
 
     float lastTime = glfwGetTime();
     float delta = 0.0f;
@@ -133,7 +179,7 @@ int main() {
         }
 
 
-        for (int i = 1; i <= 4;i++) {
+        for (int i = 1; i <= 6;i++) {
             if (Events::jPressed(GLFW_KEY_0+i)) {
                 choosenBlock = i;
             }

@@ -3,6 +3,7 @@
 #include "Mesh.h"
 #include "../voxels/Chunk.h"
 #include "../voxels/voxel.h"
+#include "../voxels/Block.h"
 #include "../lightning/Lightmap.h"
 
 #define VERTEX_SIZE (3 + 2 + 4)
@@ -33,6 +34,12 @@
                                 INDEX += VERTEX_SIZE;
 
 
+#define SETUP_UV(INDEX) float u1 = ((INDEX % 16) * uvsize);\
+					float v1 = 1-((1 + (INDEX) /16) * uvsize);\
+					float u2 = u1 + uvsize;\
+					float v2 = v1 + uvsize;
+
+
 int chunk_attrs[] = {
     3,2,4,0
 };
@@ -59,15 +66,16 @@ Mesh* VoxelRenderer::render(Chunk* chunk,const Chunk** chunks) {
 
 	        	float l;
 	        	float uvsize = 1.0f/16.0f;
-	        	float u1 = (id % 16) * uvsize;
-	        	float v1 = 1-((1 + id/16) * uvsize);
-	        	float u2 = u1 + uvsize;
-	        	float v2 = v1 + uvsize;
 
+	        	Block* block = Block::blocks[id];
 
 
 	        	if (!IS_BLOCKED(x, y + 1, z)){
 	        		l = 1.0f;
+
+	        		SETUP_UV(block->textureFaces[3]);
+
+
 	        		float lr = LIGHT(x,y+1,z,0) / 15.0f;
 	        		float lg = LIGHT(x,y+1,z,1) / 15.0f;
 	        		float lb = LIGHT(x,y+1,z,2) / 15.0f;
@@ -105,6 +113,8 @@ Mesh* VoxelRenderer::render(Chunk* chunk,const Chunk** chunks) {
 	        	}
 	        	if (!IS_BLOCKED(x, y - 1, z)){
 	        		l = 0.75f;
+
+	        		SETUP_UV(block->textureFaces[2]);
 
 	        		float lr = LIGHT(x,y-1,z, 0) / 15.0f;
 	        		float lg = LIGHT(x,y-1,z, 1) / 15.0f;
@@ -146,6 +156,8 @@ Mesh* VoxelRenderer::render(Chunk* chunk,const Chunk** chunks) {
 	        	if (!IS_BLOCKED(x + 1, y, z)) {
 	        		l = 0.95f;
 
+	        		SETUP_UV(block->textureFaces[1]);
+
 	        		float lr = LIGHT(x+1,y,z, 0) / 15.0f;
 	        		float lg = LIGHT(x+1,y,z, 1) / 15.0f;
 	        		float lb = LIGHT(x+1,y,z, 2) / 15.0f;
@@ -183,6 +195,7 @@ Mesh* VoxelRenderer::render(Chunk* chunk,const Chunk** chunks) {
 	        	}
 	        	if (!IS_BLOCKED(x - 1, y, z)) {
 	        		l = 0.85f;
+	        		SETUP_UV(block->textureFaces[0]);
 
 	        		float lr = LIGHT(x-1,y,z, 0) / 15.0f;
 	        		float lg = LIGHT(x-1,y,z, 1) / 15.0f;
@@ -222,6 +235,7 @@ Mesh* VoxelRenderer::render(Chunk* chunk,const Chunk** chunks) {
 
 	        	if (!IS_BLOCKED(x, y, z + 1)) {
 	        		l = 0.9f;
+	        		SETUP_UV(block->textureFaces[5]);
 
 	        		float lr = LIGHT(x,y,z+1, 0) / 15.0f;
 	        		float lg = LIGHT(x,y,z+1, 1) / 15.0f;
@@ -259,6 +273,7 @@ Mesh* VoxelRenderer::render(Chunk* chunk,const Chunk** chunks) {
 	        	}
 	        	if (!IS_BLOCKED(x, y, z - 1)) {
 	        		l = 0.8f;
+	        		SETUP_UV(block->textureFaces[4]);
 
 
 	        		float lr = LIGHT(x,y,z-1, 0) / 15.0f;

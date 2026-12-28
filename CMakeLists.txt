@@ -48,6 +48,8 @@ add_executable(voxelengine
         lightning/LightSolver.h
         lightning/Lighting.cpp
         lightning/Lighting.h
+        voxels/Block.cpp
+        voxels/Block.h
 
 )
 target_include_directories(voxelengine PRIVATE

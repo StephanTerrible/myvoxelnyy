@@ -8,6 +8,7 @@
 #include "../voxels/Chunks.h"
 #include "../voxels/Chunk.h"
 #include "../voxels/voxel.h"
+#include "../voxels/Block.h"
 
 
 Chunks* Lighting::chunks = nullptr;
@@ -35,6 +36,7 @@ void Lighting::onWorldLoaded() {
         for (int z = 0; z < chunks->d*CHUNK_D;z++) {
             for (int x = 0; x < chunks->w*CHUNK_W;x++) {
                 voxel* vox = chunks->get(x,y,z);
+                Block* block = Block::blocks[vox->id];
                 if (vox->id == 4) {
                     solverR->add(x,y,z,15);
                     solverG->add(x,y,z,15);
@@ -128,10 +130,13 @@ void Lighting::onBlockset(int x,int y,int z,int id) {
         solverG->solve();
         solverB->solve();
         solverS->solve();
-        if (id == 4) {
-            solverR->add(x,y,z,10);
-            solverG->add(x,y,z,10);
-            solverB->add(x,y,z,0);
+
+
+        Block* block = Block::blocks[id];
+        if (block->emission[0] || block->emission[1] || block->emission[2]) {
+            solverR->add(x,y,z,block->emission[0]);
+            solverG->add(x,y,z,block->emission[1]);
+            solverB->add(x,y,z,block->emission[2]);
             solverR->solve();
             solverG->solve();
             solverB->solve();
