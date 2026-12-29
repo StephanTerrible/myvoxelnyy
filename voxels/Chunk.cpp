@@ -29,6 +29,9 @@ Chunk::Chunk(int xpos,int ypos,int zpos) : x(xpos),y(ypos),z(zpos) {
                     if (real_y <= 2) {
                         id = 5;
                     }
+                    if (real_y <= 1) {
+                        id = 2;
+                    }
                     if (real_y == 0) {
                         id = 3;
                     }

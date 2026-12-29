@@ -52,7 +52,7 @@ int attrs[] = {
 
 
 int main() {
-    Window::initialize(WIDTH,HEIGHT,"Window 2.0");
+    Window::initialize(WIDTH,HEIGHT,"MineKAMPF");
     Events::initialize();
 
 
@@ -89,6 +89,8 @@ int main() {
 
         // воздух
         Block* block = new Block(0,0);
+        block->drawGroup = 1;
+        block->lightPassing = true;
         Block::blocks[block->id] = block;
 
         // зелёный Дёрн
@@ -101,7 +103,6 @@ int main() {
         Block::blocks[block->id] = block;
 
         //лампа
-
         block = new Block(4,4);
         block->emission[0] = 10;
         block->emission[1] = 10;
@@ -124,7 +125,11 @@ int main() {
         block->textureFaces[3] = 1;
         Block::blocks[block->id] = block;
 
+        //стекло
         block = new Block(7,7);
+        block->drawGroup = 2;
+        block->lightPassing = true;
+        Block::blocks[block->id] = block;
 
 
     }
@@ -161,7 +166,7 @@ int main() {
 
     int choosenBlock = 1;
 
-
+    Lighting::clear();
     Lighting::onWorldLoaded();
 
 
@@ -179,7 +184,7 @@ int main() {
         }
 
 
-        for (int i = 1; i <= 6;i++) {
+        for (int i = 1; i <= 7;i++) {
             if (Events::jPressed(GLFW_KEY_0+i)) {
                 choosenBlock = i;
             }
@@ -198,6 +203,8 @@ int main() {
             read_binary_file("world.bin",(char*)buffer,chunks->volume * CHUNK_VOL);
             chunks->read(buffer);
             delete[] buffer;
+
+            Lighting::onWorldLoaded();
         }
 
 
@@ -241,7 +248,6 @@ int main() {
                     int y = (int) iend.y;
                     int z = (int) iend.z;
                     chunks->set(x,y,z,0);
-
                     Lighting::onBlockset(x,y,z,0);
                 }
 

@@ -20,7 +20,7 @@
 
 #define LIGHT(X,Y,Z,CHANNEL) (IS_CHUNK(X,Y,Z) ? GET_CHUNK(X,Y,Z)->lightmap->get(LOCAL(X,CHUNK_W),LOCAL(Y,CHUNK_H),LOCAL(Z,CHUNK_D),(CHANNEL)) : 0)
 #define VOXEL(X,Y,Z) (GET_CHUNK(X,Y,Z)->voxels[(LOCAL(Y,CHUNK_H) * CHUNK_D + LOCAL(Z,CHUNK_D)) * CHUNK_W + LOCAL(X,CHUNK_W)])
-#define IS_BLOCKED(X,Y,Z) ((!(IS_CHUNK(X,Y,Z)) || VOXEL(X,Y,Z).id))
+#define IS_BLOCKED(X,Y,Z,GROUP) ((!(IS_CHUNK(X,Y,Z)) || Block::blocks[VOXEL(X,Y,Z).id]->drawGroup ==(GROUP)))
 
 #define VERTEX(INDEX,X,Y,Z, U,V ,R,G,B,S) buffer[INDEX+0] = (X);\
                                 buffer[INDEX+1] = (Y);\
@@ -68,9 +68,10 @@ Mesh* VoxelRenderer::render(Chunk* chunk,const Chunk** chunks) {
 	        	float uvsize = 1.0f/16.0f;
 
 	        	Block* block = Block::blocks[id];
+	        	unsigned char group = block->drawGroup;
 
 
-	        	if (!IS_BLOCKED(x, y + 1, z)){
+	        	if (!IS_BLOCKED(x, y + 1, z,group)){
 	        		l = 1.0f;
 
 	        		SETUP_UV(block->textureFaces[3]);
@@ -111,7 +112,7 @@ Mesh* VoxelRenderer::render(Chunk* chunk,const Chunk** chunks) {
 	        		VERTEX(index, x + 0.5f, y + 0.5f, z + 0.5f, u1,v2,lr1,lg1,lb1,ls1);
 	        		VERTEX(index, x + 0.5f, y + 0.5f, z - 0.5f, u1, v1,lr3,lg3,lb3,ls3);
 	        	}
-	        	if (!IS_BLOCKED(x, y - 1, z)){
+	        	if (!IS_BLOCKED(x, y - 1, z,group)){
 	        		l = 0.75f;
 
 	        		SETUP_UV(block->textureFaces[2]);
@@ -153,7 +154,7 @@ Mesh* VoxelRenderer::render(Chunk* chunk,const Chunk** chunks) {
 
 	        	}
 
-	        	if (!IS_BLOCKED(x + 1, y, z)) {
+	        	if (!IS_BLOCKED(x + 1, y, z,group)){
 	        		l = 0.95f;
 
 	        		SETUP_UV(block->textureFaces[1]);
@@ -193,7 +194,7 @@ Mesh* VoxelRenderer::render(Chunk* chunk,const Chunk** chunks) {
 
 
 	        	}
-	        	if (!IS_BLOCKED(x - 1, y, z)) {
+	        	if (!IS_BLOCKED(x - 1, y, z,group)) {
 	        		l = 0.85f;
 	        		SETUP_UV(block->textureFaces[0]);
 
@@ -233,7 +234,7 @@ Mesh* VoxelRenderer::render(Chunk* chunk,const Chunk** chunks) {
 
 	        	}
 
-	        	if (!IS_BLOCKED(x, y, z + 1)) {
+	        	if (!IS_BLOCKED(x, y, z + 1,group)) {
 	        		l = 0.9f;
 	        		SETUP_UV(block->textureFaces[5]);
 
@@ -271,7 +272,7 @@ Mesh* VoxelRenderer::render(Chunk* chunk,const Chunk** chunks) {
 	        		VERTEX(index, x+0.5f, y+0.5f, z+0.5f, u2,v2, lr1,lg1,lb1,ls1);
 
 	        	}
-	        	if (!IS_BLOCKED(x, y, z - 1)) {
+	        	if (!IS_BLOCKED(x, y, z-1,group)){
 	        		l = 0.8f;
 	        		SETUP_UV(block->textureFaces[4]);
 

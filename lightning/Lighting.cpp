@@ -4,6 +4,7 @@
 
 #include "Lighting.h"
 #include "LightSolver.h"
+#include "Lightmap.h"
 #include "../lightning/Lightmap.h"
 #include "../voxels/Chunks.h"
 #include "../voxels/Chunk.h"
@@ -31,16 +32,35 @@ void Lighting::finalize() {
     delete solverR,solverG,solverB,solverS;
 }
 
+
+void Lighting::clear() {
+    for (unsigned int y = 0; y < chunks->h;y++) {
+        for (unsigned int z = 0; z < chunks->d;z++) {
+            for (unsigned int x = 0; x < chunks->w;x++) {
+                Chunk* chunk = chunks->getChunk(x,y,z);
+                Lightmap* lightmap = chunk->lightmap;
+                for (int i = 0; i < CHUNK_VOL;i++) {
+                 lightmap->map[i] = 0;
+                }
+            }
+        }
+    }
+}
+
+
+
+
+
 void Lighting::onWorldLoaded() {
     for (int y = 0; y < chunks->h*CHUNK_H;y++) {
         for (int z = 0; z < chunks->d*CHUNK_D;z++) {
             for (int x = 0; x < chunks->w*CHUNK_W;x++) {
                 voxel* vox = chunks->get(x,y,z);
                 Block* block = Block::blocks[vox->id];
-                if (vox->id == 4) {
-                    solverR->add(x,y,z,15);
-                    solverG->add(x,y,z,15);
-                    solverB->add(x,y,z,15);
+                if (block->emission[0] || block->emission[1] || block->emission[2]) {
+                    solverR->add(x,y,z,block->emission[0]);
+                    solverG->add(x,y,z,block->emission[1]);
+                    solverB->add(x,y,z,block->emission[2]);
                 }
             }
         }

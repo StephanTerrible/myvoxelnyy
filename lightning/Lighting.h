@@ -14,6 +14,10 @@ class Lighting {
 public:
     static int initialize(Chunks* chunks);
     static void finalize();
+
+
+
+    static void clear();
     static void onWorldLoaded();
     static void onBlockset(int x,int y,int z,int id);
 };

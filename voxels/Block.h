@@ -11,9 +11,13 @@ public:
 
 
     const unsigned int id;
-    
+
+
+
     int textureFaces[6];
     unsigned char emission[3];
+    unsigned char drawGroup = 0;
+    bool lightPassing = false;
     
     Block(unsigned int id,int texture);
 };
